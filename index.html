@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>达人内容投放价值分析报告</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; background: #F5F7FA; color: #1D2129; line-height: 1.6; }
+  .report { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+  
+  .header { text-align: center; margin-bottom: 40px; }
+  .header h1 { font-size: 28px; font-weight: 700; color: #1D2129; margin-bottom: 8px; }
+  .header .subtitle { font-size: 14px; color: #86909C; }
+  .header .highlight-bar { width: 60px; height: 4px; background: #296BEF; margin: 16px auto 0; border-radius: 2px; }
+  
+  .conclusion-card { background: linear-gradient(135deg, #296BEF 0%, #4080FF 100%); border-radius: 16px; padding: 32px 36px; margin-bottom: 36px; color: #fff; }
+  .conclusion-card .tag { display: inline-block; background: rgba(255,255,255,0.2); border-radius: 4px; padding: 2px 12px; font-size: 12px; margin-bottom: 12px; }
+  .conclusion-card h2 { font-size: 22px; font-weight: 700; margin-bottom: 12px; line-height: 1.5; }
+  .conclusion-card p { font-size: 15px; opacity: 0.92; line-height: 1.7; }
+  
+  .section { margin-bottom: 36px; }
+  .section-title { font-size: 20px; font-weight: 700; color: #1D2129; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+  .section-title .num { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; background: #296BEF; color: #fff; border-radius: 50%; font-size: 14px; font-weight: 700; flex-shrink: 0; }
+  
+  .metric-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+  .metric-card { background: #fff; border-radius: 12px; padding: 20px 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .metric-card .label { font-size: 13px; color: #86909C; margin-bottom: 6px; }
+  .metric-card .value { font-size: 28px; font-weight: 700; color: #1D2129; }
+  .metric-card .value.green { color: #76C84D; }
+  .metric-card .value.red { color: #FF6D5E; }
+  .metric-card .value.blue { color: #296BEF; }
+  .metric-card .sub { font-size: 12px; color: #86909C; margin-top: 4px; }
+  .metric-card .badge { display: inline-block; padding: 1px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; margin-left: 6px; }
+  .badge-green { background: #E8F7E8; color: #76C84D; }
+  .badge-red { background: #FFF0EE; color: #FF6D5E; }
+  .badge-blue { background: #F0F5FF; color: #296BEF; }
+  
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+  .col-card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .col-card .card-title { font-size: 15px; font-weight: 700; color: #1D2129; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+  .col-card .card-title .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th { background: #F2F6FE; color: #4E5969; font-weight: 600; padding: 10px 14px; text-align: left; border-bottom: 2px solid #E5E6EB; }
+  .data-table td { padding: 10px 14px; border-bottom: 1px solid #F2F3F5; }
+  .data-table tr:hover td { background: #FAFBFC; }
+  .data-table .highlight { font-weight: 700; }
+  .data-table .green-text { color: #76C84D; font-weight: 600; }
+  .data-table .red-text { color: #FF6D5E; font-weight: 600; }
+  
+  .chart-box { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 24px; }
+  .chart-box .chart-title { font-size: 15px; font-weight: 700; color: #1D2129; margin-bottom: 16px; }
+  .chart-container { width: 100%; height: 360px; }
+  .chart-container.tall { height: 420px; }
+  
+  .insight-bar { background: #FFFBEB; border-left: 4px solid #FFAE19; border-radius: 0 8px 8px 0; padding: 14px 20px; margin-bottom: 20px; font-size: 14px; color: #7B5C00; line-height: 1.7; }
+  .insight-bar.blue { background: #F0F5FF; border-left-color: #296BEF; color: #1D39C4; }
+  .insight-bar.green { background: #E8F7E8; border-left-color: #76C84D; color: #2D6A2D; }
+  .insight-bar.red { background: #FFF0EE; border-left-color: #FF6D5E; color: #B33A2D; }
+  
+  .funnel-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .funnel-label { width: 80px; font-size: 13px; color: #4E5969; text-align: right; flex-shrink: 0; }
+  .funnel-bar-wrap { flex: 1; height: 32px; background: #F7F8FA; border-radius: 6px; position: relative; overflow: hidden; }
+  .funnel-bar { height: 100%; border-radius: 6px; display: flex; align-items: center; padding-left: 12px; font-size: 13px; font-weight: 600; color: #fff; }
+  .funnel-bar.daren { background: linear-gradient(90deg, #FFAE19, #FFD166); }
+  .funnel-bar.self { background: linear-gradient(90deg, #296BEF, #6AA1FF); }
+  
+  .potential-card { background: linear-gradient(135deg, #E8F7E8 0%, #F0FFF0 100%); border: 2px solid #76C84D; border-radius: 16px; padding: 28px 32px; text-align: center; }
+  .potential-card .big-num { font-size: 48px; font-weight: 800; color: #76C84D; }
+  .potential-card .unit { font-size: 16px; color: #4E5969; }
+  .potential-card .desc { font-size: 14px; color: #4E5969; margin-top: 8px; }
+  
+  .action-list { list-style: none; }
+  .action-list li { padding: 12px 0; border-bottom: 1px solid #F2F3F5; font-size: 14px; display: flex; align-items: flex-start; gap: 10px; }
+  .action-list li:last-child { border-bottom: none; }
+  .action-list .icon { flex-shrink: 0; font-size: 18px; margin-top: 1px; }
+  
+  .scroll-table { background:#fff; border-radius:12px; padding:20px; box-shadow:0 1px 4px rgba(0,0,0,0.06); margin-bottom:24px; max-height:520px; overflow-y:auto; }
+  
+  .footer { text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid #E5E6EB; font-size: 12px; color: #C9CDD4; }
+</style>
+</head>
+<body>
+<div class="report">
+
+  <div class="header">
+    <h1>达人内容投放价值分析报告</h1>
+    <div class="subtitle">数据周期：2026-04-18 至 2026-05-18 ｜ 益美滋 / X-IT / IMINT 品牌集群</div>
+    <div class="highlight-bar"></div>
+  </div>
+
+  <div class="conclusion-card">
+    <div class="tag">核心结论</div>
+    <h2>客户应重点重视达人内容的生产及投放，<br>尤其在硬广投放方面蕴含更大的潜力空间</h2>
+    <p>777原生推广场景已充分验证"高CTR→高转化"的完整链路，达人CTCVR达自营3.2倍。721硬广场景达人CTR与自营接近，但受限于基建严重不足（消耗仅占4.2%）、模型未成熟，CVR尚未释放。通过扶持增投达人基建，硬广达人投放潜力巨大。</p>
+  </div>
+
+  <!-- 第一章 -->
+  <div class="section">
+    <div class="section-title"><span class="num">1</span> 777场景已验证：达人内容质量更高，高CTR带来更好转化</div>
+    
+    <div class="metric-cards">
+      <div class="metric-card">
+        <div class="label">777达人 CTR 领先</div>
+        <div class="value green">+0.54pp</div>
+        <div class="sub">4.31% vs 自营 3.77%</div>
+      </div>
+      <div class="metric-card">
+        <div class="label">777达人 CVR 领先</div>
+        <div class="value green">+8.00pp</div>
+        <div class="sub">12.36% vs 自营 4.37%</div>
+      </div>
+      <div class="metric-card">
+        <div class="label">777达人 CTCVR</div>
+        <div class="value blue">3.2倍<span class="badge badge-green">碾压</span></div>
+        <div class="sub">53.33‱ vs 自营 16.48‱</div>
+      </div>
+    </div>
+    
+    <div class="two-col">
+      <div class="col-card">
+        <div class="card-title"><span class="dot" style="background:#FFAE19;"></span>777达人视频号</div>
+        <div class="funnel-row">
+          <div class="funnel-label">CTR</div>
+          <div class="funnel-bar-wrap"><div class="funnel-bar daren" style="width:86.2%;">4.31%</div></div>
+        </div>
+        <div class="funnel-row">
+          <div class="funnel-label">浅层CVR</div>
+          <div class="funnel-bar-wrap"><div class="funnel-bar daren" style="width:61.8%;">12.36%</div></div>
+        </div>
+        <div class="funnel-row">
+          <div class="funnel-label">CTCVR</div>
+          <div class="funnel-bar-wrap"><div class="funnel-bar daren" style="width:53.3%;">53.33‱</div></div>
+        </div>
+      </div>
+      <div class="col-card">
+        <div class="card-title"><span class="dot" style="background:#296BEF;"></span>777客户自营视频号</div>
+        <div class="funnel-row">
+          <div class="funnel-label">CTR</div>
+          <div class="funnel-bar-wrap"><div class="funnel-bar self" style="width:75.4%;">3.77%</div></div>
+        </div>
+        <div class="funnel-row">
+          <div class="funnel-label">浅层CVR</div>
+          <div class="funnel-bar-wrap"><div class="funnel-bar self" style="width:21.9%;">4.37%</div></div>
+        </div>
+        <div class="funnel-row">
+          <div class="funnel-label">CTCVR</div>
+          <div class="funnel-bar-wrap"><div class="funnel-bar self" style="width:16.5%;">16.48‱</div></div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="insight-bar green">
+      📈 达人CTR领先 → 更多点击 → 更多转化 → CTCVR达到自营的<strong>3.2倍</strong>，充分验证了"更高CTR带来更好转化"的完整逻辑链路。
+    </div>
+  </div>
+
+  <!-- 第二章 -->
+  <div class="section">
+    <div class="section-title"><span class="num">2</span> 721硬广场景达人表现不及预期 — 根因是基建不足、模型未成熟</div>
+    
+    <div class="metric-cards">
+      <div class="metric-card">
+        <div class="label">721达人 CTR</div>
+        <div class="value">2.65%<span class="badge badge-blue">接近</span></div>
+        <div class="sub">vs 自营 2.91%，差距仅0.26pp</div>
+      </div>
+      <div class="metric-card">
+        <div class="label">721达人 CVR</div>
+        <div class="value red">5.44%<span class="badge badge-red">落后</span></div>
+        <div class="sub">vs 自营 12.51%，差距7.07pp</div>
+      </div>
+      <div class="metric-card">
+        <div class="label">721达人消耗占比</div>
+        <div class="value red">4.2%<span class="badge badge-red">极低</span></div>
+        <div class="sub">自营消耗是达人的22.9倍</div>
+      </div>
+    </div>
+    
+    <div class="chart-box">
+      <div class="chart-title">漏斗指标对比：CTR → CVR → CTCVR</div>
+      <div id="chart_funnel" class="chart-container"></div>
+    </div>
+    
+    <div class="chart-box">
+      <div class="chart-title">基建规模对比：721硬广 vs 777原生推广</div>
+      <table class="data-table">
+        <thead>
+          <tr><th>维度</th><th>721竖版视频（硬广）</th><th>777原生推广</th><th>对比</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>达人消耗占比</td>
+            <td class="red-text">4.2%（105,629元）</td>
+            <td class="green-text">91.2%（384,316元）</td>
+            <td>777达人投入是721的3.6倍</td>
+          </tr>
+          <tr>
+            <td>自营 vs 达人消耗比</td>
+            <td class="red-text">自营是达人22.9倍</td>
+            <td class="green-text">达人是自营10.4倍</td>
+            <td>721达人投入严重不足</td>
+          </tr>
+          <tr>
+            <td>达人有效账号数</td>
+            <td>40个</td>
+            <td>270个</td>
+            <td>777是721的6.8倍</td>
+          </tr>
+          <tr>
+            <td>达人CVR</td>
+            <td class="red-text">5.44%</td>
+            <td class="green-text">12.36%</td>
+            <td>模型成熟度差异显著</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    
+    <div class="chart-box">
+      <div class="chart-title">消耗结构对比：达人 vs 自营</div>
+      <div id="chart_spend" class="chart-container"></div>
+    </div>
+    
+    <div class="insight-bar red">
+      ⚠️ 721硬广场景中，达人消耗仅占4.2%，样本量极低 → 模型学习不充分 → 转化链路未打通 → CVR被压制。对比777场景：达人消耗占比91.2%时，模型充分学习，CVR达12.36%，远超自营。<strong>同样的达人内容，基建充足时转化能力完全不同。</strong>
+    </div>
+  </div>
+
+  <!-- 第三章 -->
+  <div class="section">
+    <div class="section-title"><span class="num">3</span> 潜力测算 — 硬广达人投放空间巨大</div>
+    
+    <div class="two-col">
+      <div class="col-card">
+        <div class="card-title">当前721竖版视频漏斗</div>
+        <table class="data-table">
+          <thead><tr><th>指标</th><th>达人</th><th>自营</th><th>差异</th></tr></thead>
+          <tbody>
+            <tr><td>CTR</td><td>2.65%</td><td>2.91%</td><td>-0.26pp</td></tr>
+            <tr><td>浅层CVR</td><td class="red-text">5.44%</td><td>12.51%</td><td class="red-text">-7.07pp</td></tr>
+            <tr><td>CTCVR</td><td class="red-text">14.40‱</td><td>36.40‱</td><td class="red-text">-22.00‱</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="potential-card">
+        <div style="font-size:14px; color:#4E5969; margin-bottom:12px;">若721达人CVR提升至自营水平</div>
+        <div class="big-num">33.13<span class="unit"> ‱</span></div>
+        <div class="desc">达人CTCVR将<strong style="color:#76C84D;">接近自营</strong>（当前自营36.40‱）</div>
+        <div style="margin-top:16px; padding-top:16px; border-top:1px solid #B5E8B5;">
+          <div style="font-size:13px; color:#4E5969;">提升幅度</div>
+          <div style="font-size:32px; font-weight:800; color:#76C84D;">+130%</div>
+          <div style="font-size:12px; color:#86909C;">从14.40‱ → 33.13‱</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="chart-box">
+      <div class="chart-title">721竖版视频 — 达人CTCVR潜力测算</div>
+      <div id="chart_potential" class="chart-container"></div>
+    </div>
+    
+    <div class="insight-bar green">
+      🚀 当模型成熟后，达人CTCVR将从14.40‱提升至33.13‱，提升幅度达<strong>+130%</strong>，接近自营水平。而参照777场景达人CVR达12.36%已超过721自营12.51%，721达人CVR有更大提升空间，CTCVR有望进一步突破。
+    </div>
+  </div>
+
+  <!-- 第四章：达人明细 -->
+  <div class="section">
+    <div class="section-title"><span class="num">4</span> 达人视频号投放明细</div>
+    
+    <div class="insight-bar blue">
+      💡 以下列出各场景下达人视频号的具体投放表现（消耗≥500元），可直观看到哪些达人账号已跑出效果、哪些尚有提升空间。
+    </div>
+
+    <div class="chart-box">
+      <div class="chart-title">777 原生推广 — 达人视频号分布（气泡大小=消耗，X轴=CTR，Y轴=CVR）</div>
+      <div id="chart_777_detail" class="chart-container tall"></div>
+    </div>
+
+    <div class="scroll-table">
+      <table class="data-table">
+        <thead><tr><th>排名</th><th>视频号名称</th><th>消耗(元)</th><th>CTR(%)</th><th>浅层CVR(%)</th><th>CTCVR(‱)</th><th>下单成本(元)</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td class="highlight">小静阿姨.</td><td>95,479</td><td class="green-text">5.76</td><td class="green-text">16.21</td><td class="green-text">93.29</td><td>20.9</td></tr>
+          <tr><td>2</td><td class="highlight">杰爸爸家</td><td>61,888</td><td class="green-text">5.49</td><td class="green-text">13.70</td><td class="green-text">75.21</td><td>24.0</td></tr>
+          <tr><td>3</td><td class="highlight">欧拉520</td><td>37,755</td><td class="green-text">5.24</td><td class="green-text">17.80</td><td class="green-text">93.31</td><td>21.5</td></tr>
+          <tr><td>4</td><td>小宥解说</td><td>35,390</td><td>3.56</td><td>9.85</td><td>35.10</td><td>36.3</td></tr>
+          <tr><td>5</td><td>九叔谈感情</td><td>33,091</td><td class="green-text">5.28</td><td>5.77</td><td>30.45</td><td>49.2</td></tr>
+          <tr><td>6</td><td>姐姐家菜菜头</td><td>14,921</td><td>3.00</td><td class="green-text">11.20</td><td>33.56</td><td>20.8</td></tr>
+          <tr><td>7</td><td>丫丫小铺666</td><td>11,861</td><td>1.70</td><td class="green-text">12.34</td><td>20.93</td><td>59.6</td></tr>
+          <tr><td>8</td><td>王同学滴</td><td>10,287</td><td>2.61</td><td>7.55</td><td>19.71</td><td>83.6</td></tr>
+          <tr><td>9</td><td class="highlight">雪芹Vincy大号</td><td>9,522</td><td class="green-text">5.89</td><td class="green-text">14.90</td><td class="green-text">87.73</td><td>24.6</td></tr>
+          <tr><td>10</td><td>江柏萱</td><td>7,642</td><td>3.61</td><td>7.91</td><td>28.58</td><td>45.8</td></tr>
+          <tr><td>11</td><td>君豪聊</td><td>5,997</td><td class="green-text">4.83</td><td>7.78</td><td>37.62</td><td>44.8</td></tr>
+          <tr><td>12</td><td>等等姐妹儿</td><td>5,130</td><td>1.49</td><td class="green-text">16.13</td><td>24.07</td><td>63.3</td></tr>
+          <tr><td>13</td><td>冻梨甜吗</td><td>4,971</td><td>3.56</td><td class="green-text">11.26</td><td>40.11</td><td>38.5</td></tr>
+          <tr><td>14</td><td>蒋道理好物社</td><td>4,641</td><td class="green-text">4.10</td><td>6.78</td><td>27.80</td><td>54.0</td></tr>
+          <tr><td>15</td><td class="highlight">是小强嫂呀</td><td>3,653</td><td class="green-text">4.84</td><td class="green-text">13.08</td><td class="green-text">63.32</td><td>22.1</td></tr>
+          <tr><td>16</td><td>晕姐不晕.</td><td>3,157</td><td>1.92</td><td class="green-text">19.01</td><td>36.58</td><td>24.1</td></tr>
+          <tr><td>17</td><td class="highlight">北柔生活记</td><td>2,820</td><td class="green-text">4.34</td><td class="green-text">19.00</td><td class="green-text">82.38</td><td>21.9</td></tr>
+          <tr><td>18</td><td>小静阿姨家</td><td>2,677</td><td>3.59</td><td>7.73</td><td>27.76</td><td>47.8</td></tr>
+          <tr><td>19</td><td>靖姐的宝藏</td><td>2,562</td><td>1.19</td><td class="green-text">20.34</td><td>24.11</td><td>106.7</td></tr>
+          <tr><td>20</td><td>说故事的敏姐</td><td>2,262</td><td class="green-text">4.44</td><td>6.68</td><td>29.71</td><td>42.7</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="chart-box">
+      <div class="chart-title">721 竖版视频（硬广）— 达人视频号分布</div>
+      <div id="chart_721_detail" class="chart-container tall"></div>
+    </div>
+
+    <div style="background:#fff; border-radius:12px; padding:20px; box-shadow:0 1px 4px rgba(0,0,0,0.06); margin-bottom:24px;">
+      <table class="data-table">
+        <thead><tr><th>排名</th><th>视频号名称</th><th>消耗(元)</th><th>CTR(%)</th><th>浅层CVR(%)</th><th>CTCVR(‱)</th><th>下单成本(元)</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td class="highlight">TVB识货谈生活</td><td>61,447</td><td class="green-text">4.09</td><td>4.99</td><td>20.41</td><td class="red-text">75.7</td></tr>
+          <tr><td>2</td><td>insport极动咖啡糖</td><td>12,749</td><td>2.62</td><td>3.04</td><td>7.98</td><td class="red-text">91.1</td></tr>
+          <tr><td>3</td><td>大冰哥-Lee</td><td>12,314</td><td>2.16</td><td>8.06</td><td>17.38</td><td>44.9</td></tr>
+          <tr><td>4</td><td>食来运转铺</td><td>8,034</td><td>1.74</td><td>7.57</td><td>13.18</td><td>37.7</td></tr>
+          <tr><td>5</td><td>遇见Rejee</td><td>7,501</td><td>1.22</td><td>6.11</td><td>7.46</td><td>44.9</td></tr>
+          <tr><td>6</td><td>醇醒时刻</td><td>617</td><td>2.25</td><td>8.52</td><td>19.17</td><td>41.1</td></tr>
+          <tr><td>7</td><td>娃娃小敏</td><td>521</td><td>1.27</td><td>2.97</td><td>3.77</td><td>65.1</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="insight-bar">
+      💡 777场景中，<strong>小静阿姨.、杰爸爸家、欧拉520、雪芹Vincy大号、北柔生活记</strong>等达人CTR与CVR双高，CTCVR远超自营均值，是已验证的高效达人。721场景中仅7个达人账号消耗≥500元，<strong>TVB识货谈生活</strong>消耗最高且CTR达4.09%（超过自营均值2.91%），但CVR仅4.99%制约了整体效果，印证了模型不成熟导致CVR被压制的判断。
+    </div>
+  </div>
+
+  <!-- 第五章：结论 -->
+  <div class="section">
+    <div class="section-title"><span class="num">5</span> 结论与行动建议</div>
+    
+    <div class="chart-box">
+      <ul class="action-list">
+        <li>
+          <span class="icon">✅</span>
+          <div><strong>达人内容质量已验证</strong>：777场景达人CTR领先0.54pp，CVR领先8.00pp，CTCVR达自营3.2倍，"高CTR→高转化"链路已跑通。</div>
+        </li>
+        <li>
+          <span class="icon">⚠️</span>
+          <div><strong>721是待释放的潜力场</strong>：达人CTR与自营接近（2.65% vs 2.91%），头部达人TVB识货谈生活CTR=4.09%已超过自营均值，但基建严重不足（消耗仅占4.2%）导致模型不成熟、CVR被压制。</div>
+        </li>
+        <li>
+          <span class="icon">🎯</span>
+          <div><strong>扶持方向明确</strong>：鼓励客户增投721硬广场景的达人基建，提升模型学习样本量，打通转化链路。若CVR提升至自营水平，CTCVR可从14.40‱提升至33.13‱（+130%）。</div>
+        </li>
+        <li>
+          <span class="icon">🚀</span>
+          <div><strong>核心信息</strong>：客户要重点重视达人内容的生产及投放，尤其是在硬广投放方面，这其中蕴含着更大的潜力空间。</div>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer">AData 数据分析 ｜ 数据周期 2026-04-18 ~ 2026-05-18</div>
+</div>
+
+<script>
+// ===== 漏斗对比图 =====
+var chartFunnel = echarts.init(document.getElementById('chart_funnel'));
+chartFunnel.setOption({
+  tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+  legend: { data: ['达人视频号', '客户自营视频号'], top: 0, right: 20 },
+  grid: { left: 60, right: 30, bottom: 40, top: 40 },
+  xAxis: {
+    type: 'category',
+    data: ['777 原生推广', '721 竖版视频（硬广）'],
+    axisLabel: { fontSize: 12 }
+  },
+  yAxis: [
+    { type: 'value', name: 'CTR(%)', min: 0, max: 5, position: 'left', axisLabel: { formatter: '{value}%' } },
+    { type: 'value', name: 'CVR(%)', min: 0, max: 15, position: 'right', axisLabel: { formatter: '{value}%' } }
+  ],
+  series: [
+    {
+      name: '达人视频号',
+      type: 'bar',
+      barWidth: 30,
+      data: [
+        { value: 4.31, itemStyle: { color: '#FFAE19' } },
+        { value: 2.65, itemStyle: { color: '#FFAE19' } }
+      ],
+      label: { show: true, position: 'top', formatter: 'CTR {c}%', fontSize: 11, fontWeight: 'bold' }
+    },
+    {
+      name: '客户自营视频号',
+      type: 'bar',
+      barWidth: 30,
+      data: [
+        { value: 3.77, itemStyle: { color: '#296BEF' } },
+        { value: 2.91, itemStyle: { color: '#296BEF' } }
+      ],
+      label: { show: true, position: 'top', formatter: 'CTR {c}%', fontSize: 11, fontWeight: 'bold' }
+    },
+    {
+      name: '达人CVR',
+      type: 'line',
+      yAxisIndex: 1,
+      symbol: 'circle',
+      symbolSize: 10,
+      lineStyle: { color: '#FFAE19', width: 3, type: 'dashed' },
+      itemStyle: { color: '#FFAE19' },
+      data: [12.36, 5.44],
+      label: { show: true, formatter: 'CVR {c}%', fontSize: 11, color: '#FFAE19', fontWeight: 'bold' }
+    },
+    {
+      name: '自营CVR',
+      type: 'line',
+      yAxisIndex: 1,
+      symbol: 'circle',
+      symbolSize: 10,
+      lineStyle: { color: '#296BEF', width: 3, type: 'dashed' },
+      itemStyle: { color: '#296BEF' },
+      data: [4.37, 12.51],
+      label: { show: true, formatter: 'CVR {c}%', fontSize: 11, color: '#296BEF', fontWeight: 'bold' }
+    }
+  ]
+});
+
+// ===== 消耗结构图 =====
+var chartSpend = echarts.init(document.getElementById('chart_spend'));
+chartSpend.setOption({
+  tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: function(params) {
+    var total = params.reduce(function(s, p) { return s + p.value; }, 0);
+    var html = params[0].axisValue + '<br/>';
+    params.forEach(function(p) {
+      html += p.marker + p.seriesName + ': ' + p.value.toLocaleString() + '元 (' + (p.value/total*100).toFixed(1) + '%)<br/>';
+    });
+    return html;
+  }},
+  legend: { data: ['达人视频号', '客户自营视频号'], top: 0, right: 20 },
+  grid: { left: 80, right: 30, bottom: 40, top: 40 },
+  xAxis: { type: 'category', data: ['721 竖版视频（硬广）', '777 原生推广'], axisLabel: { fontSize: 12 } },
+  yAxis: { type: 'value', name: '消耗(元)', axisLabel: { formatter: function(v) { return v >= 10000 ? (v/10000).toFixed(0) + '万' : v; } } },
+  series: [
+    {
+      name: '达人视频号', type: 'bar', stack: 'total', barWidth: 50,
+      data: [105629, 384316], itemStyle: { color: '#FFAE19' },
+      label: { show: true, position: 'inside', formatter: function(p) { return (p.value / (p.value + [2420584, 37117][p.dataIndex]) * 100).toFixed(1) + '%'; }, fontSize: 12, fontWeight: 'bold', color: '#fff' }
+    },
+    {
+      name: '客户自营视频号', type: 'bar', stack: 'total',
+      data: [2420584, 37117], itemStyle: { color: '#296BEF' },
+      label: { show: true, position: 'inside', formatter: function(p) { return (p.value / (p.value + [105629, 384316][p.dataIndex]) * 100).toFixed(1) + '%'; }, fontSize: 12, fontWeight: 'bold', color: '#fff' }
+    }
+  ]
+});
+
+// ===== 潜力测算图 =====
+var chartPotential = echarts.init(document.getElementById('chart_potential'));
+chartPotential.setOption({
+  tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+  grid: { left: 80, right: 30, bottom: 40, top: 30 },
+  xAxis: { type: 'category', data: ['721达人\n（当前）', '721自营\n（当前）', '721达人\n（潜力）'], axisLabel: { fontSize: 12, interval: 0 } },
+  yAxis: { type: 'value', name: 'CTCVR(‱)', min: 0, max: 42 },
+  series: [{
+    type: 'bar', barWidth: 60,
+    data: [
+      { value: 14.40, itemStyle: { color: '#FFAE19' } },
+      { value: 36.40, itemStyle: { color: '#296BEF' } },
+      { value: 33.13, itemStyle: { color: '#76C84D' } }
+    ],
+    label: { show: true, position: 'top', formatter: '{c}‱', fontSize: 14, fontWeight: 'bold' },
+    markLine: {
+      silent: true, symbol: 'none',
+      lineStyle: { color: '#FF6D5E', type: 'dashed', width: 2 },
+      data: [{ yAxis: 36.40, label: { formatter: '自营当前水平 36.40‱', position: 'insideEndTop', fontSize: 11, color: '#FF6D5E' } }]
+    }
+  }]
+});
+
+// ===== 777达人散点图 =====
+var chart777Detail = echarts.init(document.getElementById('chart_777_detail'));
+chart777Detail.setOption({
+  tooltip: { trigger: 'item', formatter: function(p) { return p.data[3] + '<br/>消耗: ' + p.data[2].toLocaleString() + '元<br/>CTR: ' + p.data[0] + '%<br/>CVR: ' + p.data[1] + '%<br/>CTCVR: ' + (p.data[0]*p.data[1]).toFixed(2) + '‱'; } },
+  grid: { left: 70, right: 30, bottom: 50, top: 30 },
+  xAxis: { type: 'value', name: 'CTR(%)', min: 0, max: 7, nameLocation: 'middle', nameGap: 30 },
+  yAxis: { type: 'value', name: '浅层CVR(%)', min: 0, max: 25, nameLocation: 'middle', nameGap: 50 },
+  series: [{
+    type: 'scatter',
+    symbolSize: function(data) { return Math.max(Math.sqrt(data[2] / 500) * 4, 10); },
+    data: [
+      [5.76, 16.21, 95479, '小静阿姨.'], [5.49, 13.70, 61888, '杰爸爸家'], [5.24, 17.80, 37755, '欧拉520'],
+      [3.56, 9.85, 35390, '小宥解说'], [5.28, 5.77, 33091, '九叔谈感情'], [3.00, 11.20, 14921, '姐姐家菜菜头'],
+      [1.70, 12.34, 11861, '丫丫小铺666'], [2.61, 7.55, 10287, '王同学滴'], [5.89, 14.90, 9522, '雪芹Vincy大号'],
+      [3.61, 7.91, 7642, '江柏萱'], [4.83, 7.78, 5997, '君豪聊'], [1.49, 16.13, 5130, '等等姐妹儿'],
+      [3.56, 11.26, 4971, '冻梨甜吗'], [4.10, 6.78, 4641, '蒋道理好物社'], [4.84, 13.08, 3653, '是小强嫂呀'],
+      [1.92, 19.01, 3157, '晕姐不晕.'], [4.34, 19.00, 2820, '北柔生活记'], [3.59, 7.73, 2677, '小静阿姨家'],
+      [1.19, 20.34, 2562, '靖姐的宝藏'], [4.44, 6.68, 2262, '说故事的敏姐']
+    ],
+    itemStyle: { color: '#FFAE19' },
+    label: { show: true, formatter: function(p) { return p.data[3]; }, position: 'right', fontSize: 10, color: '#4E5969' }
+  }]
+});
+
+// ===== 721达人散点图 =====
+var chart721Detail = echarts.init(document.getElementById('chart_721_detail'));
+chart721Detail.setOption({
+  tooltip: { trigger: 'item', formatter: function(p) { return p.data[3] + '<br/>消耗: ' + p.data[2].toLocaleString() + '元<br/>CTR: ' + p.data[0] + '%<br/>CVR: ' + p.data[1] + '%<br/>CTCVR: ' + (p.data[0]*p.data[1]).toFixed(2) + '‱'; } },
+  grid: { left: 70, right: 30, bottom: 50, top: 30 },
+  xAxis: { type: 'value', name: 'CTR(%)', min: 0, max: 5, nameLocation: 'middle', nameGap: 30 },
+  yAxis: { type: 'value', name: '浅层CVR(%)', min: 0, max: 12, nameLocation: 'middle', nameGap: 50 },
+  series: [{
+    type: 'scatter',
+    symbolSize: function(data) { return Math.max(Math.sqrt(data[2] / 500) * 4, 10); },
+    data: [
+      [4.09, 4.99, 61447, 'TVB识货谈生活'], [2.62, 3.04, 12749, 'insport极动咖啡糖'],
+      [2.16, 8.06, 12314, '大冰哥-Lee'], [1.74, 7.57, 8034, '食来运转铺'],
+      [1.22, 6.11, 7501, '遇见Rejee'], [2.25, 8.52, 617, '醇醒时刻'],
+      [1.27, 2.97, 521, '娃娃小敏']
+    ],
+    itemStyle: { color: '#FFAE19' },
+    label: { show: true, formatter: function(p) { return p.data[3]; }, position: 'right', fontSize: 10, color: '#4E5969' }
+  }]
+});
+
+window.addEventListener('resize', function() {
+  chartFunnel.resize();
+  chartSpend.resize();
+  chartPotential.resize();
+  chart777Detail.resize();
+  chart721Detail.resize();
+});
+</script>
+<script>(function(){var _h=0,_t;function s(){var h=document.documentElement.scrollHeight;if(h>0&&h!==_h){_h=h;window.parent.postMessage({type:"iframe-resize",height:h},"*")}}function d(){clearTimeout(_t);_t=setTimeout(s,150)}if(document.readyState==="complete")s();else window.addEventListener("load",s);if(typeof ResizeObserver!=="undefined")new ResizeObserver(d).observe(document.documentElement)})();</script></body>
+</html>
